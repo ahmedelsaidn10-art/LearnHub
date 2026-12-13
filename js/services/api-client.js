@@ -48,15 +48,18 @@ export async function apiRequest(path, { body, headers = {}, ...options } = {}) 
   return payload;
 }
 
-export async function getAllPaginatedItems(path) {
-  const firstPage = await apiRequest(`${path}?page=1`, { method: 'GET' });
+export async function getAllPaginatedItems(path, { perPage = 60 } = {}) {
+  const pageQuery = (page) => `${path}?page=${page}${perPage ? `&per_page=${perPage}` : ''}`;
+  const firstPage = await apiRequest(pageQuery(1), { method: 'GET' });
   const firstData = firstPage?.data;
   if (!Array.isArray(firstData?.items)) return [];
 
   const totalPages = Math.max(1, Number(firstData.pagination?.totalPages) || 1);
+  if (totalPages === 1) return firstData.items;
+
   const remainingPages = await Promise.all(
     Array.from({ length: totalPages - 1 }, (_, index) =>
-      apiRequest(`${path}?page=${index + 2}`, { method: 'GET' })),
+      apiRequest(pageQuery(index + 2), { method: 'GET' })),
   );
 
   return [firstData, ...remainingPages.map((response) => response?.data)]

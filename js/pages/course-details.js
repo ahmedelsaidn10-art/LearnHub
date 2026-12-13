@@ -4,7 +4,6 @@ import {
   addCourseToMyCourses,
   addCourseToFavorites,
   getFavorites,
-  getMyCourses,
   removeCourseFromFavorites,
   removeCourseFromMyCourses,
   updateLessonProgress,
@@ -366,17 +365,6 @@ export async function init() {
       isFavorite = (await getFavorites()).some((favorite) => favorite.id === course.id);
     } catch (error) {
       if (error.status !== 401) showToast(error.message || 'Your favorites could not be loaded.');
-    }
-
-    try {
-      const enrolledCourse = (await getMyCourses()).find((item) => item.id === course.id);
-      course.is_enrolled = Boolean(enrolledCourse);
-      if (enrolledCourse?.details?.curriculum?.length) {
-        course.details = { ...course.details, curriculum: enrolledCourse.details.curriculum };
-      }
-    } catch (error) {
-      if (error.status === 401) return redirectToLogin();
-      showToast(error.message || 'Your enrollment status could not be loaded.');
     }
   }
 

@@ -1,4 +1,4 @@
-import { getCourses } from '../services/course-service.js';
+import { getFeaturedCourses } from '../services/course-service.js';
 import { initHomeAnimations } from '../utils/home-animations.js';
 import { renderLoadingIndicator } from '../utils/loading-state.js';
 
@@ -52,8 +52,8 @@ export async function init() {
   grid.setAttribute('aria-busy', 'true');
   renderLoadingIndicator(grid, 'Loading featured courses...');
   try {
-    const courses = await getCourses();
-    grid.innerHTML = courses.slice(0, 3).map(renderCourseCard).join('');
+    const courses = await getFeaturedCourses(3);
+    grid.innerHTML = courses.map(renderCourseCard).join('');
     if (!courses.length) grid.innerHTML = '<p class="col-span-full text-center text-on-surface-variant">No courses are available yet.</p>';
   } catch (error) {
     grid.innerHTML = `<p class="col-span-full rounded-2xl bg-surface-container-low p-6 text-center text-on-surface-variant">${escapeHtml(error.message || 'Courses could not be loaded. Please try again later.')}</p>`;
